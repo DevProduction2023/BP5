@@ -1,0 +1,62 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model BestOfFiveRound {
+  id               String          @id @default(cuid())
+  roundNumber      Int             @unique @default(autoincrement())
+  roundId          String          @unique
+  status           RoundStatus     @default(PREP)
+  winningPositions String[]        @default([])
+  dealerHand       String?
+  cardsSnapshot    Json?
+  startedAt        DateTime        @default(now())
+  settledAt        DateTime?
+  bets             BestOfFiveBet[]
+}
+
+model BestOfFiveBet {
+  id          String          @id @default(cuid())
+  roundId     String
+  userId      String
+  amount      Float
+  position    BetPosition
+  combination String?
+  winAmount   Float           @default(0)
+  netGain     Float           @default(0)
+  result      BetResult?
+  isWin       Boolean         @default(false)
+  placedAt    DateTime        @default(now())
+  round       BestOfFiveRound @relation(fields: [roundId], references: [roundId])
+
+  @@unique([roundId, userId, position])
+  @@index([roundId, userId])
+}
+
+enum RoundStatus {
+  PREP
+  BETTING
+  ROLLING
+  RESULT
+  SETTLED
+}
+
+enum BetPosition {
+  P1
+  P2
+  P3
+  P4
+}
+
+enum BetResult {
+  WIN
+  LOSS
+  PUSH
+}
